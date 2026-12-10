@@ -1,12 +1,14 @@
 // Refreshes data/github-stats.json in GitHub Actions (every 6 hours).
+// Requires GH_STATS_TOKEN (PAT with read:user / repo scope) so private contributions
+// and full language breakdowns are preserved instead of being overwritten with public-only counts.
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const token = process.env.GH_STATS_TOKEN || process.env.GITHUB_TOKEN;
+const token = process.env.GH_STATS_TOKEN;
 if (!token) {
-  console.error("Missing GITHUB_TOKEN / GH_STATS_TOKEN");
-  process.exit(1);
+  console.log("GH_STATS_TOKEN not set; skipping refresh to preserve existing data/github-stats.json.");
+  process.exit(0);
 }
 
 const query = `{

@@ -18,7 +18,7 @@ jobs:
           node-version: "22"
       - name: Refresh GitHub contribution telemetry
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
         run: node scripts/update-github-stats.mjs
       - name: Commit updated stats
         run: |
