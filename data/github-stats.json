@@ -1,0 +1,15 @@
+{
+  "updatedAt": "2026-12-10",
+  "totalContributions": 1586,
+  "last30Days": 925,
+  "weekly16": [0, 0, 0, 0, 0, 0, 0, 13, 17, 178, 236, 404, 8, 260, 236, 234],
+  "publicRepos": 6,
+  "topLanguages": [
+    { "name": "Python", "pct": 53.5 },
+    { "name": "Rust", "pct": 15.1 },
+    { "name": "TypeScript", "pct": 8.1 },
+    { "name": "JavaScript", "pct": 7.5 },
+    { "name": "Shell", "pct": 5.8 },
+    { "name": "Swift", "pct": 3.7 }
+  ]
+}

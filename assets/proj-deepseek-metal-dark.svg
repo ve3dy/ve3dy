@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="122" viewBox="0 0 424 122" role="img" aria-label="DeepSeek-V4.1-Flash Metal on GITHUB">
+  
+    <rect x="0.75" y="0.75" width="422.5" height="120.5" rx="10" fill="#12171e" stroke="#252e3a" stroke-width="1.2"/>
+    <line x1="12" y1="1.8" x2="412" y2="1.8" stroke="#313d4d" stroke-opacity="0.45" stroke-width="1"/>
+    <g stroke="#77869a" stroke-opacity="0.4" stroke-width="1" stroke-linecap="square">
+      <path d="M9 14 V9 H14"/>
+      <path d="M410 9 H415 V14"/>
+      <path d="M9 108 V113 H14"/>
+      <path d="M410 113 H415 V108"/>
+    </g>
+  
+
+  <!-- Top spec row -->
+  
+      <g transform="translate(18, 16)">
+        <rect x="0" y="0" width="66" height="20" rx="4" fill="#1b232e" stroke="#1c242f" stroke-width="0.9"/>
+        <g transform="translate(6,4.5) scale(0.6875)" fill="#eef3f8"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></g>
+        <text x="21" y="13.5" fill="#eef3f8" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.04em">GITHUB</text>
+      </g>
+    
+  <text x="94" y="29.5" fill="#77869a" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.04em">METAL · M5 ULTRA</text>
+  <g transform="translate(393,19.5) scale(0.8125)" fill="none" stroke="#77869a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/></g>
+
+  <!-- Title -->
+  <text x="18" y="57" fill="#eef3f8" font-family="'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="-0.02em">DeepSeek-V4.1-Flash Metal</text>
+
+  <!-- Crisp 2-line description -->
+  <text x="18" y="76" fill="#9aa7b8" font-family="'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.6">Bit-identical decode speedups for TensorFold&#39;s native Metal</text>
+  <text x="18" y="92" fill="#9aa7b8" font-family="'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.6">engine on Mac Studio M5 Ultra, with profiling &amp; exactness gate.</text>
+
+  <!-- Bottom inline spec rail -->
+  <line x1="18" y1="101" x2="406" y2="101" stroke="#1c242f" stroke-width="0.9"/>
+  <text x="18" y="114" fill="#77869a" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.3">ve3dy/deepseek-v4.1-flash-1017-m5…</text>
+  <text x="406" y="114" text-anchor="end" fill="#1fe8d2" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">15.6 → 14.6 ms/tok</text>
+</svg>
