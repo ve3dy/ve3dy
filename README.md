@@ -1,6 +1,12 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.gif" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.gif" />
+  <img alt="Veedy kinetic wave and armillary banner" src="./assets/banner-dark.gif" width="100%" />
+</picture>
+
 ### Veedy
 
-Software & interactive systems engineer — working on local LLM inference on Apple silicon (**Mac Studio M5 Ultra, 256 GB**), agentic tooling, Linux/macOS/Android utilities, and interactive web builds.
+Software & interactive systems engineer working on local LLM inference on Apple silicon (**Mac Studio M5 Ultra, 256 GB**), agentic tooling, Linux/macOS/Android utilities, and interactive web builds.
 
 <a href="https://discordapp.com/users/337585778140119041">
   <picture>
@@ -15,7 +21,6 @@ Software & interactive systems engineer — working on local LLM inference on Ap
 | Project | What it does | Stack |
 | :--- | :--- | :--- |
 | [**Sculkwire/sculkwire**](https://github.com/Sculkwire/sculkwire) | MCP server, CLI, and live game agent for coding agents to build, validate, test, and play Minecraft Bedrock add-ons. | `TypeScript` |
-| [**deepseek-v4.1-flash-metal**](https://github.com/ve3dy/deepseek-v4.1-flash-1017-m5-ultra-metal-speedup) | Bit-identical Metal decode speedups (`15.6 → 14.6 ms/tok`) for TensorFold on Mac Studio M5 Ultra, with profiling & exactness gate. | `Metal` |
 | [**serve-mode**](https://github.com/ve3dy/serve-mode) | macOS menu-bar app and CLI for local LLM servers, unified memory allocation, and Metal GPU limits on Apple silicon. | `Swift` |
 | [**suoming**](https://github.com/ve3dy/suoming) · [live](https://suoming.pages.dev) | Vanilla HTML/CSS/JS interactive showcase with lazy Spine WebGL, GSAP motion, and self-hosted subsetted CJK fonts. | `WebGL` `GSAP` |
 | [**zenless-aod**](https://gitlab.com/ve3dy/zenless-aod) · [live](https://zenless-aod.delulus.workers.dev) | Interactive landing page for Angels of Delusion (ZZZ) built with Vite + GSAP on Cloudflare Workers. | `GSAP` `GitLab` |
@@ -41,7 +46,7 @@ Software & interactive systems engineer — working on local LLM inference on Ap
 
 <!-- hf_models:start -->
 - [**Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw**](https://huggingface.co/Veedy/Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw)<br />`MLX` `4.7bpw` · 914 downloads · 5 likes
-- [**Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold**](https://huggingface.co/Veedy/Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold)<br />`EXL3` `2.59bpw` `TensorFold` · 199 downloads · 1 like
+- [**Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold**](https://huggingface.co/Veedy/Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold)<br />`EXL3` `2.59bpw` `TensorFold` · 200 downloads · 1 like
 <!-- hf_models:end -->
 
 All releases on [huggingface.co/Veedy](https://huggingface.co/Veedy).
@@ -54,9 +59,14 @@ All releases on [huggingface.co/Veedy](https://huggingface.co/Veedy).
 <!-- activity:start -->
 - **1,586** GitHub contributions this year (**925** in the last 30 days)
 - **21** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (8) and [GitLab](https://gitlab.com/ve3dy) (13), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)
-- **1,113** downloads across 2 quantized models on [Hugging Face](https://huggingface.co/Veedy)
-- **Top languages:** Python `53.5%` · Rust `15.1%` · TypeScript `8.1%` · JavaScript `7.5%` · Shell `5.8%` · Swift `3.7%`
+- **1,114** downloads across 2 quantized models on [Hugging Face](https://huggingface.co/Veedy)
 <!-- activity:end -->
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=light" />
+  <img alt="16-week commit cadence and language breakdown" src="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=dark" width="100%" />
+</picture>
 
 </td>
 </tr>

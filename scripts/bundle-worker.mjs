@@ -21,7 +21,7 @@ const wk = readFileSync(resolve(root, "worker/index.mjs"), "utf8").replace(
   ""
 );
 
-const bundled = `// Auto-generated Cloudflare Worker bundle — do not edit directly.\n// Source: src/design-system.mjs, src/render-dynamic.mjs, worker/index.mjs\n\n${ds}\n\n${rd}\n\n${wk}\n`;
+const bundled = `// Auto-generated Cloudflare Worker bundle (do not edit directly).\n// Source: src/design-system.mjs, src/render-dynamic.mjs, worker/index.mjs\n\n${ds}\n\n${rd}\n\n${wk}\n`;
 
 mkdirSync(resolve(root, "dist"), { recursive: true });
 writeFileSync(resolve(root, "dist/worker.mjs"), bundled);

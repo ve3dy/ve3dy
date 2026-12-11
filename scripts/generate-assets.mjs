@@ -48,8 +48,6 @@ for (const theme of ["dark", "light"]) {
   );
 }
 
-// Lightweight GFM-to-HTML renderer scoped to our README constructs (headings, inline formatting,
-// Markdown tables, bullet lists, and passthrough HTML blocks like <picture>, <details>, <table>).
 function inlineMd(text) {
   return text
     .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -71,14 +69,12 @@ function renderMarkdown(md) {
       continue;
     }
 
-    // Raw HTML passthrough lines (<a, <picture, <source, <img, <details, <summary, <table, <tr, <td, <br, closing tags)
     if (/^<\/?(?:a|picture|source|img|details|summary|table|tr|td|br)\b/i.test(trimmed)) {
       out.push(line);
       i++;
       continue;
     }
 
-    // Headings
     const hMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
     if (hMatch) {
       const level = hMatch[1].length;
@@ -87,7 +83,6 @@ function renderMarkdown(md) {
       continue;
     }
 
-    // Markdown table
     if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
       const parseRow = (row) =>
         row
@@ -111,7 +106,6 @@ function renderMarkdown(md) {
       continue;
     }
 
-    // Bullet list
     if (trimmed.startsWith("- ")) {
       out.push("<ul>");
       while (i < lines.length && lines[i].trim().startsWith("- ")) {
@@ -122,7 +116,6 @@ function renderMarkdown(md) {
       continue;
     }
 
-    // Paragraph
     const para = [];
     while (
       i < lines.length &&
@@ -144,10 +137,18 @@ function renderMarkdown(md) {
 function buildPreviewHtml(theme) {
   const isDark = theme === "dark";
   const readmeRaw = readFileSync(resolve(root, "README.md"), "utf8");
-  const patched = readmeRaw.replace(
-    /<picture>[\s\S]*?<\/picture>/g,
-    `<img alt="Live Discord status for Veedy" src="./live-discord-${theme}.svg" height="24" />`
-  );
+  const patched = readmeRaw.replace(/<picture>[\s\S]*?<\/picture>/g, (block) => {
+    if (block.includes("banner-dark.gif")) {
+      return `<img alt="Veedy kinetic wave and armillary banner" src="../assets/banner-${theme}.gif" width="100%" />`;
+    }
+    if (block.includes("discord.svg")) {
+      return `<img alt="Live Discord status for Veedy" src="./live-discord-${theme}.svg" height="24" />`;
+    }
+    if (block.includes("telemetry.svg")) {
+      return `<img alt="16-week commit cadence and language breakdown" src="./live-telemetry-${theme}.svg" width="100%" />`;
+    }
+    return block;
+  });
   const bodyHtml = renderMarkdown(patched);
 
   return `<!DOCTYPE html>
@@ -155,7 +156,7 @@ function buildPreviewHtml(theme) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>github.com/ve3dy — ${theme} preview</title>
+<title>github.com/ve3dy (${theme} preview)</title>
 <style>
   :root {
     --bg: ${isDark ? "#0d1117" : "#ffffff"};
@@ -192,12 +193,12 @@ function buildPreviewHtml(theme) {
     font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
     font-size: 12px;
     color: var(--muted);
-    margin: 0 0 16px;
+    margin: 0 0 14px;
   }
   .markdown-body h3 {
     font-size: 20px;
     font-weight: 600;
-    margin: 0 0 10px;
+    margin: 14px 0 10px;
     letter-spacing: -0.01em;
   }
   .markdown-body h4 {
@@ -258,6 +259,7 @@ function buildPreviewHtml(theme) {
   .markdown-body img {
     display: inline-block;
     vertical-align: middle;
+    max-width: 100%;
   }
 </style>
 </head>

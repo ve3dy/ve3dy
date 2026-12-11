@@ -93,16 +93,10 @@ const hfDownloads = hfList ? hfList.reduce((s, m) => s + (Number(m.downloads) ||
 const hfCount = hfList ? hfList.length : 2;
 const modelWord = hfCount === 1 ? "quantized model" : "quantized models";
 
-const langsLine = (ghStats.topLanguages || [])
-  .slice(0, 6)
-  .map((l) => `${l.name} \`${Number(l.pct).toFixed(1)}%\``)
-  .join(" · ");
-
 const activityLines = [
   `- **${fmt(ghStats.totalContributions)}** GitHub contributions this year (**${fmt(ghStats.last30Days)}** in the last 30 days)`,
   `- **${fmt(totalRepos)}** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (${ghPublicRepos}) and [GitLab](https://gitlab.com/ve3dy) (${glPublicRepos}), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)`,
   `- **${fmt(hfDownloads)}** downloads across ${hfCount} ${modelWord} on [Hugging Face](https://huggingface.co/Veedy)`,
-  `- **Top languages:** ${langsLine}`,
 ];
 
 readme = replaceBlock(readme, "activity", activityLines.join("\n"));
