@@ -1,17 +1,9 @@
-// Generates all static dark & light SVG plates under assets/
-// and renders a full dark + light GitHub README preview at preview/index.html.
+// Renders local realistic GitHub Dark & Light preview HTML pages from README.md
+// plus live-fetched snapshots of the Cloudflare Worker SVGs for visual QA.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  CHANNEL_LINKS,
-  SHOWCASE_ITEMS,
-  renderChannelLinkSvg,
-  renderHeroSvg,
-  renderSculkwireFlagshipSvg,
-  renderShowcaseCardSvg,
-} from "../src/render-static.mjs";
 import {
   renderDiscordSvg,
   renderHuggingFaceSvg,
@@ -20,40 +12,14 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
-const assetsDir = resolve(root, "assets");
 const previewDir = resolve(root, "preview");
-mkdirSync(assetsDir, { recursive: true });
 mkdirSync(previewDir, { recursive: true });
 
-// 1. Write static plates (dark + light)
-for (const theme of ["dark", "light"]) {
-  writeFileSync(resolve(assetsDir, `hero-${theme}.svg`), renderHeroSvg({ theme }));
-  writeFileSync(resolve(assetsDir, `proj-sculkwire-${theme}.svg`), renderSculkwireFlagshipSvg({ theme }));
-  for (const item of SHOWCASE_ITEMS) {
-    writeFileSync(resolve(assetsDir, `proj-${item.slug}-${theme}.svg`), renderShowcaseCardSvg(item, { theme }));
-  }
-  for (const ch of CHANNEL_LINKS) {
-    writeFileSync(resolve(assetsDir, `link-${ch.slug}-${theme}.svg`), renderChannelLinkSvg(ch, { theme }));
-  }
-}
-
-// 2. Fetch live data once for realistic local preview snapshots
 async function safeJson(url) {
   try {
-    const res = await fetch(url, { headers: { "User-Agent": "ve3dy-profile-preview/1.0" } });
-    return res.ok ? await res.json() : null;
-  } catch {
-    return null;
-  }
-}
-
-async function safeAvatarDataUri(userId, hash) {
-  if (!hash) return null;
-  try {
-    const res = await fetch(`https://cdn.discordapp.com/avatars/${userId}/${hash}.png?size=128`);
+    const res = await fetch(url, { headers: { "User-Agent": "ve3dy-profile-preview/2.0" } });
     if (!res.ok) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    return `data:${res.headers.get("content-type") || "image/png"};base64,${buf.toString("base64")}`;
+    return await res.json();
   } catch {
     return null;
   }
@@ -62,17 +28,17 @@ async function safeAvatarDataUri(userId, hash) {
 const ghStats = JSON.parse(readFileSync(resolve(root, "data/github-stats.json"), "utf8"));
 const [lanyard, hfModels, glProjects] = await Promise.all([
   safeJson("https://api.lanyard.rest/v1/users/337585778140119041"),
-  safeJson("https://huggingface.co/api/models?author=Veedy&limit=20"),
+  safeJson("https://huggingface.co/api/models?author=Veedy"),
   safeJson("https://gitlab.com/api/v4/users/ve3dy/projects?per_page=100"),
 ]);
-const avatarDataUri = await safeAvatarDataUri("337585778140119041", lanyard?.data?.discord_user?.avatar);
+
 const gitlabRepoCount = Array.isArray(glProjects) ? glProjects.length : 13;
 const hfList = Array.isArray(hfModels) ? hfModels : [];
-const hfDownloads = hfList.reduce((s, m) => s + (Number(m.downloads) || 0), 0) || 1150;
+const hfDownloads = hfList.reduce((s, m) => s + (Number(m.downloads) || 0), 0) || 1113;
 
 for (const theme of ["dark", "light"]) {
-  writeFileSync(resolve(previewDir, `live-discord-${theme}.svg`), renderDiscordSvg(lanyard, { theme, avatarDataUri }));
-  writeFileSync(resolve(previewDir, `live-huggingface-${theme}.svg`), renderHuggingFaceSvg(hfModels, { theme }));
+  writeFileSync(resolve(previewDir, `live-discord-${theme}.svg`), renderDiscordSvg(lanyard, { theme }));
+  writeFileSync(resolve(previewDir, `live-huggingface-${theme}.svg`), renderHuggingFaceSvg(hfList, { theme }));
   writeFileSync(
     resolve(previewDir, `live-telemetry-${theme}.svg`),
     renderTelemetrySvg(
@@ -82,62 +48,227 @@ for (const theme of ["dark", "light"]) {
   );
 }
 
-// 3. Build realistic GitHub Dark & Light preview pages (exact 896px README column)
-function buildPreviewHtml(theme) {
-  const isDark = theme === "dark";
-  const bg = isDark ? "#0d1117" : "#ffffff";
-  const border = isDark ? "#30363d" : "#d0d7de";
-  const text = isDark ? "#e6edf3" : "#1f2328";
-  const muted = isDark ? "#8b949e" : "#656d76";
+// Lightweight GFM-to-HTML renderer scoped to our README constructs (headings, inline formatting,
+// Markdown tables, bullet lists, and passthrough HTML blocks like <picture>, <details>, <table>).
+function inlineMd(text) {
+  return text
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+}
 
-  const pairs = [];
-  for (let i = 0; i < SHOWCASE_ITEMS.length; i += 2) {
-    const a = SHOWCASE_ITEMS[i];
-    const b = SHOWCASE_ITEMS[i + 1];
-    pairs.push(`
-      <div class="row-2">
-        <a href="${a.url}" target="_blank" rel="noreferrer"><img src="../assets/proj-${a.slug}-${theme}.svg" alt="${a.title}"/></a>
-        <a href="${b.url}" target="_blank" rel="noreferrer"><img src="../assets/proj-${b.slug}-${theme}.svg" alt="${b.title}"/></a>
-      </div>
-    `);
+function renderMarkdown(md) {
+  const lines = md.replace(/<!--[\s\S]*?-->/g, "").split("\n");
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Raw HTML passthrough lines (<a, <picture, <source, <img, <details, <summary, <table, <tr, <td, <br, closing tags)
+    if (/^<\/?(?:a|picture|source|img|details|summary|table|tr|td|br)\b/i.test(trimmed)) {
+      out.push(line);
+      i++;
+      continue;
+    }
+
+    // Headings
+    const hMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
+    if (hMatch) {
+      const level = hMatch[1].length;
+      out.push(`<h${level}>${inlineMd(hMatch[2])}</h${level}>`);
+      i++;
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+      const parseRow = (row) =>
+        row
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+      const headers = parseRow(lines[i]);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(parseRow(lines[i]));
+        i++;
+      }
+      out.push("<table><thead><tr>" + headers.map((h) => `<th>${inlineMd(h)}</th>`).join("") + "</tr></thead><tbody>");
+      for (const r of rows) {
+        out.push("<tr>" + r.map((c) => `<td>${inlineMd(c)}</td>`).join("") + "</tr>");
+      }
+      out.push("</tbody></table>");
+      continue;
+    }
+
+    // Bullet list
+    if (trimmed.startsWith("- ")) {
+      out.push("<ul>");
+      while (i < lines.length && lines[i].trim().startsWith("- ")) {
+        out.push(`<li>${inlineMd(lines[i].trim().slice(2))}</li>`);
+        i++;
+      }
+      out.push("</ul>");
+      continue;
+    }
+
+    // Paragraph
+    const para = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^#{1,6}\s/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith("|") &&
+      !lines[i].trim().startsWith("- ") &&
+      !/^<\/?(?:a|picture|source|img|details|summary|table|tr|td|br)\b/i.test(lines[i].trim())
+    ) {
+      para.push(lines[i].trim());
+      i++;
+    }
+    out.push(`<p>${inlineMd(para.join(" "))}</p>`);
   }
 
-  const channels = CHANNEL_LINKS.map(
-    (ch) => `<a href="${ch.url}" target="_blank" rel="noreferrer"><img src="../assets/link-${ch.slug}-${theme}.svg" alt="${ch.label}"/></a>`
-  ).join("");
+  return out.join("\n");
+}
 
-  return `<!doctype html>
+function buildPreviewHtml(theme) {
+  const isDark = theme === "dark";
+  const readmeRaw = readFileSync(resolve(root, "README.md"), "utf8");
+  const patched = readmeRaw.replace(
+    /<picture>[\s\S]*?<\/picture>/g,
+    `<img alt="Live Discord status for Veedy" src="./live-discord-${theme}.svg" height="24" />`
+  );
+  const bodyHtml = renderMarkdown(patched);
+
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>github.com/ve3dy — ${theme.toUpperCase()} Preview</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>github.com/ve3dy — ${theme} preview</title>
 <style>
+  :root {
+    --bg: ${isDark ? "#0d1117" : "#ffffff"};
+    --fg: ${isDark ? "#e6edf3" : "#1f2328"};
+    --muted: ${isDark ? "#8b949e" : "#656d76"};
+    --border: ${isDark ? "#30363d" : "#d0d7de"};
+    --border-subtle: ${isDark ? "#21262d" : "#d8dee4"};
+    --surface: ${isDark ? "#161b22" : "#f6f8fa"};
+    --code-bg: ${isDark ? "rgba(110,118,129,0.22)" : "rgba(175,184,193,0.2)"};
+    --link: ${isDark ? "#2f81f7" : "#0969da"};
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 28px 20px 48px; background: ${bg}; color: ${text}; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-  .frame { max-width: 896px; margin: 0 auto; border: 1px solid ${border}; border-radius: 6px; padding: 20px 18px 22px; background: ${bg}; }
-  .chrome { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: ${muted}; margin-bottom: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .stack { display: flex; flex-direction: column; gap: 10px; }
-  .stack img { display: block; width: 100%; height: auto; }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  a { display: block; text-decoration: none; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .gh-page {
+    max-width: 928px;
+    margin: 24px auto 48px;
+    padding: 0 16px;
+  }
+  .gh-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px 32px;
+    background: var(--bg);
+  }
+  .gh-crumb {
+    font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+  .markdown-body h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .markdown-body h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 22px 0 10px;
+  }
+  .markdown-body p {
+    margin: 0 0 14px;
+    color: var(--fg);
+  }
+  .markdown-body a {
+    color: var(--link);
+    text-decoration: none;
+  }
+  .markdown-body a:hover { text-decoration: underline; }
+  .markdown-body code {
+    font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+    font-size: 85%;
+    padding: 0.15em 0.4em;
+    border-radius: 6px;
+    background: var(--code-bg);
+  }
+  .markdown-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 16px;
+    font-size: 13.5px;
+  }
+  .markdown-body th, .markdown-body td {
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    text-align: left;
+  }
+  .markdown-body th {
+    font-weight: 600;
+    background: var(--surface);
+  }
+  .markdown-body tbody tr:nth-child(2n) {
+    background: ${isDark ? "rgba(22,27,34,0.45)" : "#f6f8fa"};
+  }
+  .markdown-body td > h4:first-child { margin-top: 2px; }
+  .markdown-body ul {
+    margin: 0 0 12px;
+    padding-left: 18px;
+  }
+  .markdown-body li {
+    margin: 5px 0;
+  }
+  .markdown-body details {
+    margin: 0 0 18px;
+  }
+  .markdown-body summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .markdown-body img {
+    display: inline-block;
+    vertical-align: middle;
+  }
 </style>
 </head>
 <body>
-  <main class="frame">
-    <div class="chrome"><span>ve3dy / README.md</span><span>GitHub ${isDark ? "Dark" : "Light"} Preview · 896px</span></div>
-    <div class="stack">
-      <img src="../assets/hero-${theme}.svg" alt="Ve3dy Hero"/>
-      <div class="row-2">
-        <a href="https://discordapp.com/users/337585778140119041"><img src="./live-discord-${theme}.svg" alt="Discord"/></a>
-        <a href="https://huggingface.co/Veedy"><img src="./live-huggingface-${theme}.svg" alt="Hugging Face"/></a>
-      </div>
-      <a href="https://gitlab.com/ve3dy"><img src="./live-telemetry-${theme}.svg" alt="Telemetry"/></a>
-      <a href="https://github.com/Sculkwire/sculkwire"><img src="../assets/proj-sculkwire-${theme}.svg" alt="Sculkwire"/></a>
-      ${pairs.join("")}
-      <div class="row-4">${channels}</div>
-    </div>
+  <main class="gh-page">
+    <section class="gh-box">
+      <div class="gh-crumb">ve3dy / README.md</div>
+      <article class="markdown-body">
+        ${bodyHtml}
+      </article>
+    </section>
   </main>
 </body>
 </html>`;
@@ -145,4 +276,4 @@ function buildPreviewHtml(theme) {
 
 writeFileSync(resolve(previewDir, "dark.html"), buildPreviewHtml("dark"));
 writeFileSync(resolve(previewDir, "light.html"), buildPreviewHtml("light"));
-console.log("Generated static assets + live dark/light previews.");
+console.log("Generated live dark/light GitHub previews in preview/.");

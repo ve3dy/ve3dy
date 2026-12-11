@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "totalContributions": 1586,
   "last30Days": 925,
   "weekly16": [0, 0, 0, 0, 0, 0, 0, 13, 17, 178, 236, 404, 8, 260, 236, 234],
-  "publicRepos": 6,
+  "publicRepos": 8,
   "topLanguages": [
     { "name": "Python", "pct": 53.5 },
     { "name": "Rust", "pct": 15.1 },

@@ -1,135 +1,65 @@
-<p align="center">
+### Veedy
+
+Software & interactive systems engineer — working on local LLM inference on Apple silicon (**Mac Studio M5 Ultra, 256 GB**), agentic tooling, Linux/macOS/Android utilities, and interactive web builds.
+
+<a href="https://discordapp.com/users/337585778140119041">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-    <img alt="Ve3dy — Software &amp; Interactive Systems Engineer · Mac Studio M5 Ultra 256GB" src="./assets/hero-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=light" />
+    <img alt="Live Discord status for Veedy" src="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" height="24" />
   </picture>
-</p>
+</a>
 
-<p align="center">
-  <a href="https://discordapp.com/users/337585778140119041">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=light" />
-      <img alt="Live Discord Presence for Veedy" src="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" width="49.3%" />
-    </picture>
-  </a>&nbsp;<a href="https://huggingface.co/Veedy">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/huggingface.svg?theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/huggingface.svg?theme=light" />
-      <img alt="Live Hugging Face Model Rack for Veedy" src="https://ve3dy-profile.delulus.workers.dev/huggingface.svg?theme=dark" width="49.3%" />
-    </picture>
-  </a>
-</p>
+#### Selected work
 
-<p align="center">
-  <a href="https://gitlab.com/ve3dy">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=light" />
-      <img alt="Cross-Forge GitHub and GitLab Telemetry" src="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=dark" width="100%" />
-    </picture>
-  </a>
-</p>
+| Project | What it does | Stack |
+| :--- | :--- | :--- |
+| [**Sculkwire/sculkwire**](https://github.com/Sculkwire/sculkwire) | MCP server, CLI, and live game agent for coding agents to build, validate, test, and play Minecraft Bedrock add-ons. | `TypeScript` |
+| [**deepseek-v4.1-flash-metal**](https://github.com/ve3dy/deepseek-v4.1-flash-1017-m5-ultra-metal-speedup) | Bit-identical Metal decode speedups (`15.6 → 14.6 ms/tok`) for TensorFold on Mac Studio M5 Ultra, with profiling & exactness gate. | `Metal` |
+| [**serve-mode**](https://github.com/ve3dy/serve-mode) | macOS menu-bar app and CLI for local LLM servers, unified memory allocation, and Metal GPU limits on Apple silicon. | `Swift` |
+| [**suoming**](https://github.com/ve3dy/suoming) · [live](https://suoming.pages.dev) | Vanilla HTML/CSS/JS interactive showcase with lazy Spine WebGL, GSAP motion, and self-hosted subsetted CJK fonts. | `WebGL` `GSAP` |
+| [**zenless-aod**](https://gitlab.com/ve3dy/zenless-aod) · [live](https://zenless-aod.delulus.workers.dev) | Interactive landing page for Angels of Delusion (ZZZ) built with Vite + GSAP on Cloudflare Workers. | `GSAP` `GitLab` |
+| [**mcbe-gdk-installer**](https://gitlab.com/ve3dy/mcbe-gdk-installer) | Minecraft Bedrock GDK installer for Linux paired with reproducible WineGDK compatibility engine releases. | `Python` `GitLab` |
 
-<p align="center">
-  <a href="https://github.com/Sculkwire/sculkwire">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-sculkwire-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-sculkwire-light.svg" />
-      <img alt="Sculkwire — MCP Server, CLI and Live Minecraft Bedrock Agent" src="./assets/proj-sculkwire-dark.svg" width="100%" />
-    </picture>
-  </a>
-</p>
+<details>
+<summary>More projects (Linux, Android &amp; desktop tooling)</summary>
+<br />
 
-<p align="center">
-  <a href="https://github.com/ve3dy/deepseek-v4.1-flash-1017-m5-ultra-metal-speedup">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-deepseek-metal-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-deepseek-metal-light.svg" />
-      <img alt="DeepSeek-V4.1-Flash Metal Speedup on Mac Studio M5 Ultra" src="./assets/proj-deepseek-metal-dark.svg" width="49.3%" />
-    </picture>
-  </a>&nbsp;<a href="https://github.com/ve3dy/serve-mode">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-serve-mode-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-serve-mode-light.svg" />
-      <img alt="serve-mode — macOS Menu-Bar App and CLI for Local LLM Servers" src="./assets/proj-serve-mode-dark.svg" width="49.3%" />
-    </picture>
-  </a>
-</p>
+| Project | What it does | Stack |
+| :--- | :--- | :--- |
+| [**driftlight-android**](https://gitlab.com/ve3dy/driftlight-android) | Moonlight Android fork over Nvidia GameStream with quick overlay controls and a redesigned native streaming UI. | `C` `Java` `GitLab` |
+| [**nothing-mono-kde**](https://gitlab.com/ve3dy/nothing-mono-kde) | Monochrome Nothing-inspired KDE Plasma 6 desktop setup for OLED, standard, and ultrawide Linux displays. | `QML` `C++` `GitLab` |
+| [**retrofetch**](https://gitlab.com/ve3dy/retrofetch) | Unified desktop utility to search, browse, and download retro games across multiple online providers. | `Python` `GitLab` |
 
-<p align="center">
-  <a href="https://github.com/ve3dy/suoming">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-suoming-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-suoming-light.svg" />
-      <img alt="Suoming · 鎖暝 — Vanilla WebGL Spine and GSAP Interactive Showcase" src="./assets/proj-suoming-dark.svg" width="49.3%" />
-    </picture>
-  </a>&nbsp;<a href="https://gitlab.com/ve3dy/zenless-aod">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-zenless-aod-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-zenless-aod-light.svg" />
-      <img alt="zenless-aod — Angels of Delusion Interactive Landing Page on GitLab" src="./assets/proj-zenless-aod-dark.svg" width="49.3%" />
-    </picture>
-  </a>
-</p>
+</details>
 
-<p align="center">
-  <a href="https://gitlab.com/ve3dy/mcbe-gdk-installer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-mcbe-gdk-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-mcbe-gdk-light.svg" />
-      <img alt="mcbe-gdk-installer — Minecraft Bedrock GDK Installer for Linux on GitLab" src="./assets/proj-mcbe-gdk-dark.svg" width="49.3%" />
-    </picture>
-  </a>&nbsp;<a href="https://gitlab.com/ve3dy/driftlight-android">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-driftlight-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-driftlight-light.svg" />
-      <img alt="driftlight-android — Moonlight Android Fork on GitLab" src="./assets/proj-driftlight-dark.svg" width="49.3%" />
-    </picture>
-  </a>
-</p>
+<table>
+<tr>
+<td valign="top" width="52%">
 
-<p align="center">
-  <a href="https://gitlab.com/ve3dy/nothing-mono-kde">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-nothing-kde-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-nothing-kde-light.svg" />
-      <img alt="nothing-mono-kde — Monochrome Nothing-Inspired KDE Plasma 6 Setup on GitLab" src="./assets/proj-nothing-kde-dark.svg" width="49.3%" />
-    </picture>
-  </a>&nbsp;<a href="https://gitlab.com/ve3dy/retrofetch">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/proj-retrofetch-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/proj-retrofetch-light.svg" />
-      <img alt="retrofetch — Multi-Provider Retro Game Utility on GitLab" src="./assets/proj-retrofetch-dark.svg" width="49.3%" />
-    </picture>
-  </a>
-</p>
+#### Hugging Face models
 
-<p align="center">
-  <a href="https://gitlab.com/ve3dy">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/link-gitlab-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/link-gitlab-light.svg" />
-      <img alt="GitLab — ve3dy" src="./assets/link-gitlab-dark.svg" width="24.2%" />
-    </picture>
-  </a>&nbsp;<a href="https://huggingface.co/Veedy">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/link-huggingface-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/link-huggingface-light.svg" />
-      <img alt="Hugging Face — Veedy" src="./assets/link-huggingface-dark.svg" width="24.2%" />
-    </picture>
-  </a>&nbsp;<a href="https://discordapp.com/users/337585778140119041">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/link-discord-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/link-discord-light.svg" />
-      <img alt="Discord — @veedy" src="./assets/link-discord-dark.svg" width="24.2%" />
-    </picture>
-  </a>&nbsp;<a href="https://github.com/Sculkwire/sculkwire">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/link-sculkwire-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/link-sculkwire-light.svg" />
-      <img alt="Sculkwire Org" src="./assets/link-sculkwire-dark.svg" width="24.2%" />
-    </picture>
-  </a>
-</p>
+<!-- hf_models:start -->
+- [**Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw**](https://huggingface.co/Veedy/Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw)<br />`MLX` `4.7bpw` · 914 downloads · 5 likes
+- [**Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold**](https://huggingface.co/Veedy/Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold)<br />`EXL3` `2.59bpw` `TensorFold` · 199 downloads · 1 like
+<!-- hf_models:end -->
+
+All releases on [huggingface.co/Veedy](https://huggingface.co/Veedy).
+
+</td>
+<td valign="top" width="48%">
+
+#### Activity & stack
+
+<!-- activity:start -->
+- **1,586** GitHub contributions this year (**925** in the last 30 days)
+- **21** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (8) and [GitLab](https://gitlab.com/ve3dy) (13), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)
+- **1,113** downloads across 2 quantized models on [Hugging Face](https://huggingface.co/Veedy)
+- **Top languages:** Python `53.5%` · Rust `15.1%` · TypeScript `8.1%` · JavaScript `7.5%` · Shell `5.8%` · Swift `3.7%`
+<!-- activity:end -->
+
+</td>
+</tr>
+</table>
+
+[GitLab](https://gitlab.com/ve3dy) · [Hugging Face](https://huggingface.co/Veedy) · [Discord](https://discordapp.com/users/337585778140119041) · [Sculkwire](https://github.com/Sculkwire/sculkwire)
