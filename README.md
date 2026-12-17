@@ -58,7 +58,7 @@ All releases on [huggingface.co/Veedy](https://huggingface.co/Veedy).
 
 <!-- activity:start -->
 - **1,586** GitHub contributions this year (**925** in the last 30 days)
-- **21** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (8) and [GitLab](https://gitlab.com/ve3dy) (13), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)
+- **23** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (9) and [GitLab](https://gitlab.com/ve3dy) (14), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)
 - **1,011** downloads across 2 quantized models on [Hugging Face](https://huggingface.co/Veedy)
 <!-- activity:end -->
 
