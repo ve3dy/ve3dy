@@ -45,7 +45,7 @@ Software & interactive systems engineer working on local LLM inference on Apple 
 #### Hugging Face models
 
 <!-- hf_models:start -->
-- [**Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw**](https://huggingface.co/Veedy/Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw)<br />`MLX` `4.7bpw` · 767 downloads · 5 likes
+- [**Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw**](https://huggingface.co/Veedy/Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw)<br />`MLX` `4.7bpw` · 757 downloads · 5 likes
 - [**Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold**](https://huggingface.co/Veedy/Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold)<br />`EXL3` `2.59bpw` `TensorFold` · 229 downloads · 1 like
 <!-- hf_models:end -->
 
@@ -59,7 +59,7 @@ All releases on [huggingface.co/Veedy](https://huggingface.co/Veedy).
 <!-- activity:start -->
 - **1,586** GitHub contributions this year (**925** in the last 30 days)
 - **23** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (9) and [GitLab](https://gitlab.com/ve3dy) (14), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)
-- **996** downloads across 2 quantized models on [Hugging Face](https://huggingface.co/Veedy)
+- **986** downloads across 2 quantized models on [Hugging Face](https://huggingface.co/Veedy)
 <!-- activity:end -->
 
 <picture>
