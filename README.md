@@ -8,13 +8,21 @@
 
 Software & interactive systems engineer working on local LLM inference on Apple silicon (**Mac Studio M5 Ultra, 256 GB**), agentic tooling, Linux/macOS/Android utilities, and interactive web builds.
 
-<a href="https://discordapp.com/users/337585778140119041">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=light" />
-    <img alt="Live Discord status for Veedy" src="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" height="24" />
-  </picture>
-</a>
+<p>
+  <a href="https://discordapp.com/users/337585778140119041">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=light" />
+      <img alt="Live Discord status for Veedy" src="https://ve3dy-profile.delulus.workers.dev/discord.svg?theme=dark" height="28" />
+    </picture>
+  </a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/pulse.svg?theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/pulse.svg?theme=light" />
+  <img alt="Live cross-platform signal across Hugging Face, GitLab, and GitHub" src="https://ve3dy-profile.delulus.workers.dev/pulse.svg?theme=dark" width="100%" />
+</picture>
 
 #### Selected work
 
@@ -44,29 +52,32 @@ Software & interactive systems engineer working on local LLM inference on Apple 
 
 #### Hugging Face models
 
-<!-- hf_models:start -->
-- [**Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw**](https://huggingface.co/Veedy/Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw)<br />`MLX` `4.7bpw` · 757 downloads · 5 likes
-- [**Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold**](https://huggingface.co/Veedy/Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold)<br />`EXL3` `2.59bpw` `TensorFold` · 229 downloads · 1 like
-<!-- hf_models:end -->
+<a href="https://huggingface.co/Veedy">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/huggingface.svg?theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/huggingface.svg?theme=light" />
+    <img alt="Live Hugging Face quantized models by Veedy" src="https://ve3dy-profile.delulus.workers.dev/huggingface.svg?theme=dark" width="100%" />
+  </picture>
+</a>
 
-All releases on [huggingface.co/Veedy](https://huggingface.co/Veedy).
+<!-- hf_links:start -->
+<sub>Direct: [DeepSeek-V4.1-Flash](https://huggingface.co/Veedy/DeepSeek-V4.1-Flash-1214-Sushi-STQ-2.7bpw-Uncensored) · [Qwen3.8-Flash-Next](https://huggingface.co/Veedy/Qwen3.8-Flash-Next-heretic-2-MLX-Serve-iQ-MLX-4.7bpw) · [Inkling-2-Small](https://huggingface.co/Veedy/Inkling-2-Small-Uncensored-EXL3-2.59bpw-TensorFold) · [All on HF](https://huggingface.co/Veedy)</sub>
+<!-- hf_links:end -->
 
 </td>
 <td valign="top" width="48%">
 
 #### Activity & stack
 
-<!-- activity:start -->
-- **1,586** GitHub contributions this year (**925** in the last 30 days)
-- **23** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (9) and [GitLab](https://gitlab.com/ve3dy) (14), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)
-- **986** downloads across 2 quantized models on [Hugging Face](https://huggingface.co/Veedy)
-<!-- activity:end -->
+<a href="https://github.com/ve3dy?tab=repositories">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/activity.svg?theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/activity.svg?theme=light" />
+    <img alt="Live GitHub, GitLab, and Hugging Face activity, 16-week cadence, and language stack" src="https://ve3dy-profile.delulus.workers.dev/activity.svg?theme=dark" width="100%" />
+  </picture>
+</a>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=light" />
-  <img alt="16-week commit cadence and language breakdown" src="https://ve3dy-profile.delulus.workers.dev/telemetry.svg?theme=dark" width="100%" />
-</picture>
+<sub>Profiles: [GitHub](https://github.com/ve3dy?tab=repositories) · [GitLab](https://gitlab.com/ve3dy) · [@Sculkwire](https://github.com/Sculkwire/sculkwire)</sub>
 
 </td>
 </tr>

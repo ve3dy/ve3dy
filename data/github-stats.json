@@ -1,15 +1,19 @@
 {
-  "updatedAt": "2026-12-11",
-  "totalContributions": 1586,
-  "last30Days": 925,
-  "weekly16": [0, 0, 0, 0, 0, 0, 0, 13, 17, 178, 236, 404, 8, 260, 236, 234],
-  "publicRepos": 8,
+  "updatedAt": "2026-12-19",
+  "totalContributions": 1686,
+  "last30Days": 830,
+  "weekly16": [0, 0, 0, 0, 0, 0, 13, 17, 178, 236, 404, 8, 260, 236, 247, 87],
+  "publicRepos": 9,
+  "latestPublicPush": {
+    "repo": "ve3dy/serve-mode",
+    "pushedAt": "2026-12-19T09:06:05Z"
+  },
   "topLanguages": [
-    { "name": "Python", "pct": 53.5 },
-    { "name": "Rust", "pct": 15.1 },
-    { "name": "TypeScript", "pct": 8.1 },
-    { "name": "JavaScript", "pct": 7.5 },
-    { "name": "Shell", "pct": 5.8 },
-    { "name": "Swift", "pct": 3.7 }
+    { "name": "Python", "pct": 46.3 },
+    { "name": "Rust", "pct": 22.2 },
+    { "name": "JavaScript", "pct": 9.6 },
+    { "name": "TypeScript", "pct": 7.3 },
+    { "name": "Shell", "pct": 5.3 },
+    { "name": "HTML", "pct": 3.5 }
   ]
 }

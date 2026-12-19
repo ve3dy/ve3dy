@@ -5,8 +5,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  renderActivitySvg,
   renderDiscordSvg,
   renderHuggingFaceSvg,
+  renderPulseSvg,
   renderTelemetrySvg,
 } from "../src/render-dynamic.mjs";
 
@@ -17,7 +19,7 @@ mkdirSync(previewDir, { recursive: true });
 
 async function safeJson(url) {
   try {
-    const res = await fetch(url, { headers: { "User-Agent": "ve3dy-profile-preview/2.0" } });
+    const res = await fetch(url, { headers: { "User-Agent": "ve3dy-profile-preview/3.0" } });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -26,23 +28,38 @@ async function safeJson(url) {
 }
 
 const ghStats = JSON.parse(readFileSync(resolve(root, "data/github-stats.json"), "utf8"));
-const [lanyard, hfModels, glProjects] = await Promise.all([
+const [lanyard, hfModels, glProjects, ghUser, ghEvents] = await Promise.all([
   safeJson("https://api.lanyard.rest/v1/users/337585778140119041"),
   safeJson("https://huggingface.co/api/models?author=Veedy"),
-  safeJson("https://gitlab.com/api/v4/users/ve3dy/projects?per_page=100"),
+  safeJson("https://gitlab.com/api/v4/users/ve3dy/projects?per_page=100&order_by=last_activity_at"),
+  safeJson("https://api.github.com/users/ve3dy"),
+  safeJson("https://api.github.com/users/ve3dy/events/public?per_page=10"),
 ]);
 
-const gitlabRepoCount = Array.isArray(glProjects) ? glProjects.length : 13;
+const ghPublicRepos = typeof ghUser?.public_repos === "number" ? ghUser.public_repos : Number(ghStats.publicRepos || 9);
+const gitlabRepoCount = Array.isArray(glProjects) ? glProjects.length : 14;
 const hfList = Array.isArray(hfModels) ? hfModels : [];
-const hfDownloads = hfList.reduce((s, m) => s + (Number(m.downloads) || 0), 0) || 1113;
+const hfDownloads = hfList.reduce((s, m) => s + (Number(m.downloads) || 0), 0);
+const hfLikes = hfList.reduce((s, m) => s + (Number(m.likes) || 0), 0);
 
 for (const theme of ["dark", "light"]) {
   writeFileSync(resolve(previewDir, `live-discord-${theme}.svg`), renderDiscordSvg(lanyard, { theme }));
+  writeFileSync(
+    resolve(previewDir, `live-pulse-${theme}.svg`),
+    renderPulseSvg({ hfModels: hfList, glProjects: glProjects || [], ghStats, ghEvents }, { theme })
+  );
   writeFileSync(resolve(previewDir, `live-huggingface-${theme}.svg`), renderHuggingFaceSvg(hfList, { theme }));
+  writeFileSync(
+    resolve(previewDir, `live-activity-${theme}.svg`),
+    renderActivitySvg(
+      { ghStats, ghPublicRepos, gitlabRepoCount, hfCount: hfList.length || 3, hfDownloads, hfLikes },
+      { theme }
+    )
+  );
   writeFileSync(
     resolve(previewDir, `live-telemetry-${theme}.svg`),
     renderTelemetrySvg(
-      { ghStats, gitlabRepoCount, hfCount: hfList.length || 2, hfDownloads },
+      { ghStats, gitlabRepoCount, hfCount: hfList.length || 3, hfDownloads },
       { theme }
     )
   );
@@ -69,8 +86,8 @@ function renderMarkdown(md) {
       continue;
     }
 
-    if (/^<\/?(?:a|picture|source|img|details|summary|table|tr|td|br)\b/i.test(trimmed)) {
-      out.push(line);
+    if (/^<\/?(?:a|picture|source|img|details|summary|table|tr|td|br|sub|p)\b/i.test(trimmed)) {
+      out.push(inlineMd(line));
       i++;
       continue;
     }
@@ -123,7 +140,7 @@ function renderMarkdown(md) {
       !/^#{1,6}\s/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith("|") &&
       !lines[i].trim().startsWith("- ") &&
-      !/^<\/?(?:a|picture|source|img|details|summary|table|tr|td|br)\b/i.test(lines[i].trim())
+      !/^<\/?(?:a|picture|source|img|details|summary|table|tr|td|br|sub|p)\b/i.test(lines[i].trim())
     ) {
       para.push(lines[i].trim());
       i++;
@@ -142,7 +159,16 @@ function buildPreviewHtml(theme) {
       return `<img alt="Veedy kinetic wave and armillary banner" src="../assets/banner-${theme}.gif" width="100%" />`;
     }
     if (block.includes("discord.svg")) {
-      return `<img alt="Live Discord status for Veedy" src="./live-discord-${theme}.svg" height="24" />`;
+      return `<img alt="Live Discord status for Veedy" src="./live-discord-${theme}.svg" height="28" />`;
+    }
+    if (block.includes("pulse.svg")) {
+      return `<img alt="Live cross-platform signal across Hugging Face, GitLab, and GitHub" src="./live-pulse-${theme}.svg" width="100%" />`;
+    }
+    if (block.includes("huggingface.svg")) {
+      return `<img alt="Live Hugging Face models by Veedy" src="./live-huggingface-${theme}.svg" width="100%" />`;
+    }
+    if (block.includes("activity.svg")) {
+      return `<img alt="Live activity, 16-week commit cadence, and language stack" src="./live-activity-${theme}.svg" width="100%" />`;
     }
     if (block.includes("telemetry.svg")) {
       return `<img alt="16-week commit cadence and language breakdown" src="./live-telemetry-${theme}.svg" width="100%" />`;
@@ -210,6 +236,12 @@ function buildPreviewHtml(theme) {
     margin: 0 0 14px;
     color: var(--fg);
   }
+  .markdown-body sub {
+    font-size: 12px;
+    color: var(--muted);
+    display: inline-block;
+    margin-top: 8px;
+  }
   .markdown-body a {
     color: var(--link);
     text-decoration: none;
@@ -230,7 +262,7 @@ function buildPreviewHtml(theme) {
   }
   .markdown-body th, .markdown-body td {
     border: 1px solid var(--border);
-    padding: 7px 12px;
+    padding: 9px 14px;
     text-align: left;
   }
   .markdown-body th {
@@ -240,7 +272,7 @@ function buildPreviewHtml(theme) {
   .markdown-body tbody tr:nth-child(2n) {
     background: ${isDark ? "rgba(22,27,34,0.45)" : "#f6f8fa"};
   }
-  .markdown-body td > h4:first-child { margin-top: 2px; }
+  .markdown-body td > h4:first-child { margin-top: 2px; margin-bottom: 10px; }
   .markdown-body ul {
     margin: 0 0 12px;
     padding-left: 18px;

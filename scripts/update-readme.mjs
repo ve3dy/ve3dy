@@ -1,20 +1,19 @@
-// Refreshes the live auto-updated sections in README.md:
-//   - <!-- hf_models:start --> ... <!-- hf_models:end -->
-//   - <!-- activity:start --> ... <!-- activity:end -->
-// Safe by design: if any upstream API fails, that section is preserved unchanged.
+// Refreshes direct Hugging Face model links in README.md:
+//   - <!-- hf_links:start --> ... <!-- hf_links:end -->
+// Live counts, metrics, cadence bars, and language ratios are served in real time
+// by the Cloudflare Worker (https://ve3dy-profile.delulus.workers.dev).
+// Safe by design: if the upstream API fails, the existing block is preserved unchanged.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cleanModelTitle, isFreshRelease } from "../src/design-system.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 const readmePath = resolve(root, "README.md");
-const statsPath = resolve(root, "data/github-stats.json");
 
 const HF_AUTHOR = "Veedy";
-const GITLAB_USER = "ve3dy";
-const GITHUB_USER = "ve3dy";
 
 async function fetchJson(url, timeoutMs = 8000) {
   const controller = new AbortController();
@@ -22,7 +21,7 @@ async function fetchJson(url, timeoutMs = 8000) {
   try {
     const res = await fetch(url, {
       signal: controller.signal,
-      headers: { "User-Agent": "ve3dy-profile-updater/2.0", Accept: "application/json" },
+      headers: { "User-Agent": "ve3dy-profile-updater/3.0", Accept: "application/json" },
     });
     if (!res.ok) return null;
     return await res.json();
@@ -33,20 +32,11 @@ async function fetchJson(url, timeoutMs = 8000) {
   }
 }
 
-function fmt(n) {
-  return Number(n || 0).toLocaleString("en-US");
-}
-
-function extractTags(modelId, tags = []) {
-  const lower = `${modelId} ${tags.join(" ")}`.toLowerCase();
-  const badges = [];
-  if (lower.includes("mlx")) badges.push("MLX");
-  if (lower.includes("exl3")) badges.push("EXL3");
-  if (lower.includes("gguf")) badges.push("GGUF");
-  const bpw = modelId.match(/(\d+(?:\.\d+)?bpw)/i);
-  if (bpw) badges.push(bpw[1].toLowerCase());
-  if (lower.includes("tensorfold")) badges.push("TensorFold");
-  return badges.slice(0, 3);
+function shortLinkLabel(modelId) {
+  return cleanModelTitle(modelId, HF_AUTHOR)
+    .replace(/-Uncensored$/i, "")
+    .replace(/-heretic-2$/i, "")
+    .replace(/-1214$/i, "");
 }
 
 function replaceBlock(content, name, body) {
@@ -59,48 +49,24 @@ function replaceBlock(content, name, body) {
   return content.replace(re, `${start}\n${body}\n${end}`);
 }
 
-const ghStats = JSON.parse(readFileSync(statsPath, "utf8"));
-const [hfModels, glProjects, ghUser] = await Promise.all([
-  fetchJson(`https://huggingface.co/api/models?author=${HF_AUTHOR}`),
-  fetchJson(`https://gitlab.com/api/v4/users/${GITLAB_USER}/projects?per_page=100`),
-  fetchJson(`https://api.github.com/users/${GITHUB_USER}`),
-]);
-
+const hfModels = await fetchJson(`https://huggingface.co/api/models?author=${HF_AUTHOR}`);
 let readme = readFileSync(readmePath, "utf8");
 
-let hfList = null;
 if (Array.isArray(hfModels) && hfModels.length > 0) {
-  hfList = [...hfModels].sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
-  const hfLines = hfList.slice(0, 6).map((m) => {
-    const shortName = String(m.id || "").replace(new RegExp(`^${HF_AUTHOR}/`, "i"), "");
-    const url = `https://huggingface.co/${m.id}`;
-    const chips = extractTags(shortName, Array.isArray(m.tags) ? m.tags : [])
-      .map((tag) => `\`${tag}\``)
-      .join(" ");
-    const dl = fmt(m.downloads || 0);
-    const likes = fmt(m.likes || 0);
-    const likeWord = Number(m.likes) === 1 ? "like" : "likes";
-    const meta = chips ? `${chips} · ${dl} downloads · ${likes} ${likeWord}` : `${dl} downloads · ${likes} ${likeWord}`;
-    return `- [**${shortName}**](${url})<br />${meta}`;
+  const nowMs = Date.now();
+  const sorted = [...hfModels].sort((a, b) => {
+    const aFresh = isFreshRelease(a.createdAt || a.lastModified, nowMs, 14);
+    const bFresh = isFreshRelease(b.createdAt || b.lastModified, nowMs, 14);
+    if (aFresh !== bFresh) return aFresh ? -1 : 1;
+    if (aFresh && bFresh) return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    return (Number(b.downloads) || 0) - (Number(a.downloads) || 0);
   });
-  readme = replaceBlock(readme, "hf_models", hfLines.join("\n"));
+
+  const links = sorted.slice(0, 4).map((m) => `[${shortLinkLabel(m.id)}](https://huggingface.co/${m.id})`);
+  const line = `<sub>Direct: ${links.join(" · ")} · [All on HF](https://huggingface.co/${HF_AUTHOR})</sub>`;
+  readme = replaceBlock(readme, "hf_links", line);
+  writeFileSync(readmePath, readme);
+  console.log(`Updated README.md hf_links (${sorted.length} Hugging Face models).`);
+} else {
+  console.log("Hugging Face API unavailable; preserved existing README.md hf_links.");
 }
-
-const ghPublicRepos = typeof ghUser?.public_repos === "number" ? ghUser.public_repos : Number(ghStats.publicRepos || 8);
-const glPublicRepos = Array.isArray(glProjects) ? glProjects.length : 13;
-const totalRepos = ghPublicRepos + glPublicRepos;
-const hfDownloads = hfList ? hfList.reduce((s, m) => s + (Number(m.downloads) || 0), 0) : 1113;
-const hfCount = hfList ? hfList.length : 2;
-const modelWord = hfCount === 1 ? "quantized model" : "quantized models";
-
-const activityLines = [
-  `- **${fmt(ghStats.totalContributions)}** GitHub contributions this year (**${fmt(ghStats.last30Days)}** in the last 30 days)`,
-  `- **${fmt(totalRepos)}** public repos across [GitHub](https://github.com/ve3dy?tab=repositories) (${ghPublicRepos}) and [GitLab](https://gitlab.com/ve3dy) (${glPublicRepos}), plus [@Sculkwire](https://github.com/Sculkwire/sculkwire)`,
-  `- **${fmt(hfDownloads)}** downloads across ${hfCount} ${modelWord} on [Hugging Face](https://huggingface.co/Veedy)`,
-];
-
-readme = replaceBlock(readme, "activity", activityLines.join("\n"));
-writeFileSync(readmePath, readme);
-console.log(
-  `Updated README.md: ${ghStats.totalContributions} GH contribs, ${ghPublicRepos} GH + ${glPublicRepos} GL repos, ${hfDownloads} HF downloads (${hfCount} models).`
-);

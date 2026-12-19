@@ -21,9 +21,14 @@ const query = `{
         }
       }
     }
-    repositories(first: 30, ownerAffiliations: OWNER, isFork: false) {
+    allPublicRepos: repositories(privacy: PUBLIC, ownerAffiliations: OWNER) {
+      totalCount
+    }
+    repositories(first: 50, ownerAffiliations: OWNER, isFork: false) {
       nodes {
+        name
         isPrivate
+        pushedAt
         languages(first: 6, orderBy: {field: SIZE, direction: DESC}) {
           edges { size node { name } }
         }
@@ -37,7 +42,7 @@ const res = await fetch("https://api.github.com/graphql", {
   headers: {
     Authorization: `Bearer ${token}`,
     "Content-Type": "application/json",
-    "User-Agent": "ve3dy-profile-stats/1.0",
+    "User-Agent": "ve3dy-profile-stats/2.0",
   },
   body: JSON.stringify({ query }),
 });
@@ -71,12 +76,22 @@ const topLanguages = [...langs.entries()]
   .slice(0, 6)
   .map(([name, bytes]) => ({ name, pct: Math.round((bytes * 1000) / totalBytes) / 10 }));
 
+const latestPublic = user.repositories.nodes
+  .filter((r) => !r.isPrivate && r.pushedAt)
+  .sort((a, b) => String(b.pushedAt).localeCompare(String(a.pushedAt)))[0];
+
 const out = {
   updatedAt: days[days.length - 1]?.date || new Date().toISOString().slice(0, 10),
   totalContributions: cal.totalContributions,
   last30Days,
   weekly16: weeks,
-  publicRepos: user.repositories.nodes.filter((r) => !r.isPrivate).length,
+  publicRepos:
+    typeof user.allPublicRepos?.totalCount === "number"
+      ? user.allPublicRepos.totalCount
+      : user.repositories.nodes.filter((r) => !r.isPrivate).length,
+  latestPublicPush: latestPublic
+    ? { repo: `ve3dy/${latestPublic.name}`, pushedAt: latestPublic.pushedAt }
+    : null,
   topLanguages,
 };
 
