@@ -76,6 +76,7 @@ export function getTheme(name) {
 
 export function esc(value) {
   return String(value ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -105,25 +106,6 @@ export function formatShortDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
-}
-
-export function formatRelativeAge(iso, nowMs = Date.now()) {
-  if (!iso) return "";
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return "";
-  const diffSec = Math.max(0, Math.floor((nowMs - t) / 1000));
-  if (diffSec < 3600) {
-    const mins = Math.max(1, Math.floor(diffSec / 60));
-    return `${mins}m ago`;
-  }
-  if (diffSec < 86400) {
-    const hrs = Math.floor(diffSec / 3600);
-    return `${hrs}h ago`;
-  }
-  const days = Math.floor(diffSec / 86400);
-  if (days === 1) return "1d ago";
-  if (days < 30) return `${days}d ago`;
-  return formatShortDate(iso);
 }
 
 export function isFreshRelease(iso, nowMs = Date.now(), days = 14) {

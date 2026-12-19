@@ -10,7 +10,6 @@ import {
   extractModelTags,
   formatCompact,
   formatNum,
-  formatRelativeAge,
   formatShortDate,
   getTheme,
   isFreshRelease,
@@ -30,10 +29,10 @@ export function renderDiscordSvg(lanyardData, { theme = "dark" } = {}) {
   const rawStatus = d?.discord_status || "offline";
 
   const statusMeta = {
-    online: { label: "Online", color: t.statusOnline, pulse: true },
-    idle: { label: "Idle", color: t.statusIdle, pulse: false },
-    dnd: { label: "Do Not Disturb", color: t.statusDnd, pulse: true },
-    offline: { label: "Offline", color: t.statusOffline, pulse: false },
+    online: { label: "Online", color: t.statusOnline },
+    idle: { label: "Idle", color: t.statusIdle },
+    dnd: { label: "Do Not Disturb", color: t.statusDnd },
+    offline: { label: "Offline", color: t.statusOffline },
   };
   const st = statusMeta[rawStatus] || statusMeta.offline;
 
@@ -71,138 +70,57 @@ export function renderDiscordSvg(lanyardData, { theme = "dark" } = {}) {
   const H = 28;
   const dotColor = mode === "spotify" ? t.spotify : st.color;
 
-  const indicatorMarkup =
-    mode === "spotify"
-      ? `
+  let indicatorMarkup;
+  if (mode === "spotify") {
+    indicatorMarkup = `
   <g transform="translate(11, 8)">
     <rect x="0" y="4" width="2.4" height="8" rx="1" fill="${t.spotify}" class="eq1"/>
     <rect x="4" y="1" width="2.4" height="11" rx="1" fill="${t.spotify}" class="eq2"/>
     <rect x="8" y="5" width="2.4" height="7" rx="1" fill="${t.spotify}" class="eq3"/>
-  </g>`
-      : `${st.pulse ? `\n  <circle cx="14" cy="14" r="4" fill="${dotColor}" opacity="0.35" class="pulse"/>` : ""}
+  </g>`;
+  } else if (rawStatus === "idle") {
+    indicatorMarkup = `
+  <circle cx="14" cy="14" r="3.6" fill="${dotColor}"/>
+  <circle cx="12.5" cy="12.5" r="2.3" fill="${t.surface}"/>`;
+  } else if (rawStatus === "dnd") {
+    indicatorMarkup = `
+  <circle cx="14" cy="14" r="3.6" fill="${dotColor}"/>
+  <rect x="11.6" y="13.2" width="4.8" height="1.6" rx="0.8" fill="${t.surface}"/>`;
+  } else if (rawStatus === "offline") {
+    indicatorMarkup = `
+  <circle cx="14" cy="14" r="3" fill="none" stroke="${dotColor}" stroke-width="1.6"/>`;
+  } else {
+    indicatorMarkup = `
   <circle cx="14" cy="14" r="3.6" fill="${dotColor}"/>`;
+  }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Discord ${esc(handleText)}: ${esc(detail)}">
+  const styleBlock =
+    mode === "spotify"
+      ? `
   <style>
-    .pulse { animation: pulse 2.8s ease-out infinite; transform-origin: 14px 14px; }
     .eq1 { animation: eq 1.1s ease-in-out infinite; transform-origin: 1.2px 12px; }
     .eq2 { animation: eq 0.85s ease-in-out 0.2s infinite; transform-origin: 5.2px 12px; }
     .eq3 { animation: eq 1.25s ease-in-out 0.1s infinite; transform-origin: 9.2px 12px; }
-    @keyframes pulse {
-      0% { opacity: 0.5; transform: scale(1); }
-      75% { opacity: 0; transform: scale(2.1); }
-      100% { opacity: 0; transform: scale(2.1); }
-    }
     @keyframes eq {
       0%, 100% { transform: scaleY(0.42); }
       50% { transform: scaleY(1); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .pulse, .eq1, .eq2, .eq3 { animation: none; }
+      .eq1, .eq2, .eq3 { animation: none; }
     }
-  </style>
+  </style>`
+      : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Discord ${esc(handleText)}: ${esc(detail)}">${styleBlock}
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="14" fill="${t.surface}" stroke="${t.divider}" stroke-width="1"/>${indicatorMarkup}
   <text x="${xText}" y="18" font-family="${FONT_SANS}" font-size="12.2"><tspan fill="${t.ink}" font-weight="600">Discord</tspan><tspan fill="${t.accent}" font-family="${FONT_MONO}" font-size="11.5"> ${esc(handleText)}</tspan><tspan fill="${t.inkSubtle}"> · </tspan><tspan fill="${t.inkMuted}">${esc(detail)}</tspan></text>
 </svg>`;
 }
 
 // ---------------------------------------------------------------------------
-// 2. Live Cross-Platform Signal Strip (/pulse.svg)
-//    Full-width hairline telemetry bar: HF release · GitLab push · GitHub push
-// ---------------------------------------------------------------------------
-export function renderPulseSvg(
-  { hfModels = [], glProjects = [], ghStats = null, ghEvents = null },
-  { theme = "dark", nowMs = Date.now() } = {}
-) {
-  const t = getTheme(theme);
-  const W = 840;
-  const H = 36;
-
-  // Latest Hugging Face release
-  const hfSorted = Array.isArray(hfModels)
-    ? [...hfModels].sort((a, b) =>
-        String(b.createdAt || b.lastModified || "").localeCompare(String(a.createdAt || a.lastModified || ""))
-      )
-    : [];
-  const latestHf = hfSorted[0] || null;
-  const hfName = latestHf
-    ? truncate(cleanModelTitle(latestHf.id, "Veedy").replace(/-Uncensored$/i, ""), 24)
-    : "DeepSeek-V4.1-Flash-1214";
-  const hfAge = formatRelativeAge(latestHf?.createdAt || latestHf?.lastModified, nowMs) || "recent";
-
-  // Latest GitLab push
-  const glSorted = Array.isArray(glProjects)
-    ? [...glProjects].sort((a, b) =>
-        String(b.last_activity_at || "").localeCompare(String(a.last_activity_at || ""))
-      )
-    : [];
-  const latestGl = glSorted[0] || null;
-  const glName = latestGl ? truncate(latestGl.name, 15) : "serve-mode";
-  const glAge = formatRelativeAge(latestGl?.last_activity_at, nowMs) || "recent";
-
-  // Latest GitHub push (prefer live events, fall back to github-stats.json latestPublicPush)
-  let ghRepo = ghStats?.latestPublicPush?.repo || "ve3dy/serve-mode";
-  let ghAt = ghStats?.latestPublicPush?.pushedAt || ghStats?.updatedAt || "";
-  if (Array.isArray(ghEvents)) {
-    const pushEv = ghEvents.find((e) => e && (e.type === "PushEvent" || e.type === "CreateEvent") && e.repo?.name);
-    if (pushEv) {
-      const evTime = new Date(pushEv.created_at).getTime();
-      const statTime = ghAt ? new Date(ghAt).getTime() : 0;
-      if (!Number.isNaN(evTime) && evTime >= statTime) {
-        ghRepo = pushEv.repo.name;
-        ghAt = pushEv.created_at;
-      }
-    }
-  }
-  const ghShort = truncate(String(ghRepo).replace(/^ve3dy\//i, ""), 15);
-  const ghAge = formatRelativeAge(ghAt, nowMs) || "recent";
-
-  const items = [
-    { tag: "HF", value: hfName, age: hfAge, accent: true, x0: 76, x1: 416 },
-    { tag: "GITLAB", value: glName, age: glAge, accent: false, x0: 416, x1: 628 },
-    { tag: "GITHUB", value: ghShort, age: ghAge, accent: false, x0: 628, x1: W },
-  ];
-
-  const colsMarkup = items
-    .map((item, idx) => {
-      const xRight = item.x1 - (idx < 2 ? 12 : 2);
-      const sep = `<line x1="${item.x0}" y1="9" x2="${item.x0}" y2="27" stroke="${t.divider}" stroke-width="1"/>`;
-      const tx = item.x0 + 12;
-      const tagW = measureMono(item.tag, 9.5) + 9;
-      return `${sep}
-    <text x="${tx}" y="21.5" fill="${item.accent ? t.accent : t.inkSubtle}" font-family="${FONT_MONO}" font-size="9.5" font-weight="600" letter-spacing="0.4">${esc(item.tag)}</text>
-    <text x="${tx + tagW}" y="21.5" fill="${t.ink}" font-family="${FONT_MONO}" font-size="11" font-weight="500">${esc(item.value)}</text>
-    <text x="${xRight}" y="21.5" text-anchor="end" fill="${t.inkSubtle}" font-family="${FONT_MONO}" font-size="10">${esc(item.age)}</text>`;
-    })
-    .join("\n    ");
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live cross-platform activity: HF ${esc(hfName)} (${esc(hfAge)}), GitLab ${esc(glName)} (${esc(glAge)}), GitHub ${esc(ghShort)} (${esc(ghAge)})">
-  <style>
-    .sig-ring { animation: sig 3s ease-out infinite; transform-origin: 9px 18px; }
-    @keyframes sig {
-      0% { opacity: 0.55; transform: scale(1); }
-      70% { opacity: 0; transform: scale(2.3); }
-      100% { opacity: 0; transform: scale(2.3); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .sig-ring { animation: none; }
-    }
-  </style>
-  <line x1="0" y1="0.5" x2="${W}" y2="0.5" stroke="${t.divider}" stroke-width="1"/>
-  <line x1="0" y1="${H - 0.5}" x2="${W}" y2="${H - 0.5}" stroke="${t.divider}" stroke-width="1"/>
-  <circle cx="9" cy="18" r="3.5" fill="${t.accent}" opacity="0.4" class="sig-ring"/>
-  <circle cx="9" cy="18" r="3" fill="${t.accent}"/>
-  <text x="19" y="21.5" fill="${t.inkMuted}" font-family="${FONT_MONO}" font-size="10" font-weight="600" letter-spacing="0.8">SIGNAL</text>
-  <g>
-    ${colsMarkup}
-  </g>
-</svg>`;
-}
-
-// ---------------------------------------------------------------------------
-// 3. Live Hugging Face Models Panel (/huggingface.svg)
+// 2. Live Hugging Face Models Panel (/huggingface.svg)
 //    Borderless transparent canvas matched to GitHub Dark/Light <td> cell.
-//    Height-matched (268px for 3 models) to /activity.svg for crisp alignment.
+//    Height-matched (264px for 3 models) to /activity.svg for crisp alignment.
 // ---------------------------------------------------------------------------
 export function renderHuggingFaceSvg(models, { theme = "dark", nowMs = Date.now() } = {}) {
   const t = getTheme(theme);
@@ -240,7 +158,6 @@ export function renderHuggingFaceSvg(models, { theme = "dark", nowMs = Date.now(
       const dl = Number(m.downloads) || 0;
       const likes = Number(m.likes) || 0;
       const title = cleanModelTitle(m.id, "Veedy");
-      const fresh = isFreshRelease(m.createdAt || m.lastModified, nowMs, 14);
       const chips = extractModelTags(m.id, m.tags);
       const dateStr = formatShortDate(m.createdAt || m.lastModified);
 
@@ -270,9 +187,7 @@ export function renderHuggingFaceSvg(models, { theme = "dark", nowMs = Date.now(
       const barFill =
         dl > 0
           ? `<rect x="0" y="${barY}" width="${shareW}" height="2.5" rx="1.25" fill="${t.accent}" opacity="${idx === 0 ? "0.95" : "0.78"}"/>`
-          : fresh
-            ? `<rect x="0" y="${barY}" width="24" height="2.5" rx="1.25" fill="${t.accent}" opacity="0.65" class="new-bar"/>`
-            : "";
+          : "";
 
       const divider =
         idx > 0
@@ -289,24 +204,17 @@ export function renderHuggingFaceSvg(models, { theme = "dark", nowMs = Date.now(
     })
     .join("\n    ");
 
+  const latestIso = rawList
+    .map((m) => m.createdAt || m.lastModified || "")
+    .filter(Boolean)
+    .sort((a, b) => b.localeCompare(a))[0];
+  const latestLabel = latestIso ? `latest ${formatShortDate(latestIso)}` : "@Veedy";
   const summary = `${totalModels} ${totalModels === 1 ? "model" : "models"} · ${formatNum(totalDownloads)} downloads · ${formatNum(totalLikes)} likes`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hugging Face @Veedy: ${esc(summary)}">
-  <style>
-    .live-dot { animation: livepulse 2.6s ease-in-out infinite; }
-    .new-bar { animation: livepulse 2.4s ease-in-out infinite; }
-    @keyframes livepulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .live-dot, .new-bar { animation: none; }
-    }
-  </style>
   <g>
-    <circle cx="4.5" cy="11.5" r="3.5" fill="${t.accent}" class="live-dot"/>
-    <text x="14" y="15" font-family="${FONT_MONO}" font-size="11"><tspan fill="${t.ink}" font-weight="600">${totalModels} models</tspan><tspan fill="${t.inkSubtle}"> · </tspan><tspan fill="${t.inkMuted}">${formatNum(totalDownloads)} dl</tspan><tspan fill="${t.inkSubtle}"> · </tspan><tspan fill="${t.inkMuted}">${formatNum(totalLikes)}</tspan><tspan fill="${t.heart}"> ♥</tspan></text>
-    <text x="${W}" y="15" text-anchor="end" fill="${t.accent}" font-family="${FONT_MONO}" font-size="9.5" font-weight="600" letter-spacing="0.6">LIVE · HF API</text>
+    <text x="0" y="15" font-family="${FONT_MONO}" font-size="11"><tspan fill="${t.ink}" font-weight="600">${totalModels} models</tspan><tspan fill="${t.inkSubtle}"> · </tspan><tspan fill="${t.inkMuted}">${formatNum(totalDownloads)} dl</tspan><tspan fill="${t.inkSubtle}"> · </tspan><tspan fill="${t.inkMuted}">${formatNum(totalLikes)}</tspan><tspan fill="${t.heart}"> ♥</tspan></text>
+    <text x="${W}" y="15" text-anchor="end" fill="${t.inkSubtle}" font-family="${FONT_MONO}" font-size="10">${esc(latestLabel)}</text>
     <line x1="0" y1="26" x2="${W}" y2="26" stroke="${t.divider}" stroke-width="1"/>
   </g>
   <g>
@@ -409,8 +317,7 @@ export function renderActivitySvg(
       const y = chartY + chartH - h;
       const fill = val === 0 ? t.track : isLatest || isPeak ? t.accent : ratio > 0.45 ? t.accent : t.accentSoft;
       const opacity = val === 0 ? "0.9" : isLatest ? "1" : isPeak ? "0.95" : ratio > 0.45 ? "0.72" : "0.95";
-      const cls = isLatest ? ' class="bar-live"' : "";
-      return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="2.5" fill="${fill}" opacity="${opacity}"${cls}/>`;
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="2.5" fill="${fill}" opacity="${opacity}"/>`;
     })
     .join("\n    ");
 
@@ -443,7 +350,7 @@ export function renderActivitySvg(
       idx === langs.length - 1
         ? Math.max(5, W - curX)
         : Math.max(6, Math.round(usableW * share));
-    const color = LANG_COLORS[l.name] || t.accent;
+    const color = Object.hasOwn(LANG_COLORS, l.name) ? LANG_COLORS[l.name] : t.accent;
     segsMarkup.push(`<rect x="${curX}" y="${langBarY}" width="${sw}" height="${langBarH}" rx="3" fill="${color}"/>`);
     curX += sw + segGap;
 
@@ -454,22 +361,12 @@ export function renderActivitySvg(
     const shortName = l.name === "TypeScript" ? "TS" : l.name === "JavaScript" ? "JS" : l.name;
     const pctStr = `${Number(l.pct || 0).toFixed(1).replace(/\.0$/, "")}%`;
     legendMarkup.push(
-      `<circle cx="${lx + 3.5}" cy="${ly - 3.5}" r="3.2" fill="${color}"/>` +
+      `<rect x="${lx}" y="${ly - 6.5}" width="6" height="6" rx="1.5" fill="${color}"/>` +
         `<text x="${lx + 11}" y="${ly}" font-family="${FONT_MONO}" font-size="10.5"><tspan fill="${t.ink}" font-weight="500">${esc(shortName)}</tspan><tspan fill="${t.inkMuted}"> ${esc(pctStr)}</tspan></text>`
     );
   });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Activity and stack: ${formatNum(totalContribs)} GitHub contributions, ${totalRepos} public repos, ${formatNum(hfDownloads)} Hugging Face downloads across ${hfCount} models">
-  <style>
-    .bar-live { animation: breath 2.6s ease-in-out infinite; }
-    @keyframes breath {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .bar-live { animation: none; }
-    }
-  </style>
   <g>
     ${kpiMarkup}
   </g>
@@ -530,8 +427,7 @@ export function renderTelemetrySvg(
       const y = chartY + chartH - h;
       const fill = val === 0 ? t.track : isLatest ? t.accent : ratio > 0.5 ? t.accent : t.accentSoft;
       const opacity = val === 0 ? "0.9" : isLatest ? "1" : ratio > 0.5 ? "0.78" : "0.95";
-      const cls = isLatest ? ' class="bar-live"' : "";
-      return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="2" fill="${fill}" opacity="${opacity}"${cls}/>`;
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="2" fill="${fill}" opacity="${opacity}"/>`;
     })
     .join("\n    ");
 
@@ -562,7 +458,7 @@ export function renderTelemetrySvg(
       idx === langs.length - 1
         ? Math.max(4, actualChartW - curX)
         : Math.max(6, Math.round(usableW * share));
-    const color = LANG_COLORS[l.name] || t.accent;
+    const color = Object.hasOwn(LANG_COLORS, l.name) ? LANG_COLORS[l.name] : t.accent;
     segsMarkup.push(`<rect x="${curX}" y="${langBarY}" width="${sw}" height="${langBarH}" rx="2.5" fill="${color}"/>`);
     curX += sw + segGap;
 
@@ -571,7 +467,7 @@ export function renderTelemetrySvg(
     const itemW = Math.ceil(measureText(label, 10.5) * 1.12);
     if (legX + 10 + itemW <= actualChartW) {
       legendMarkup.push(
-        `<circle cx="${legX + 3.5}" cy="92.5" r="3" fill="${color}"/>` +
+        `<rect x="${legX}" y="89.5" width="6" height="6" rx="1.5" fill="${color}"/>` +
           `<text x="${legX + 10}" y="96" fill="${t.inkMuted}" font-family="${FONT_MONO}" font-size="10.5">${esc(label)}</text>`
       );
       legX += 10 + itemW + 12;
@@ -583,16 +479,6 @@ export function renderTelemetrySvg(
   const labelRight = `${formatNum(last30)} / 30d · peak ${formatNum(peak)}/wk`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${actualChartW}" height="${H}" viewBox="0 0 ${actualChartW} ${H}" role="img" aria-label="16-week commit cadence (${formatNum(last30)} in last 30 days) and top languages (${hfCount} HF models, ${formatNum(hfDownloads)} downloads, ${gitlabRepoCount} GitLab repos)">
-  <style>
-    .bar-live { animation: breath 2.6s ease-in-out infinite; }
-    @keyframes breath {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .bar-live { animation: none; }
-    }
-  </style>
   <text x="0" y="12" fill="${t.inkMuted}" font-family="${FONT_SANS}" font-size="11" font-weight="600">${esc(labelLeft)}</text>
   <text x="${actualChartW}" y="12" text-anchor="end" fill="${t.inkSubtle}" font-family="${FONT_MONO}" font-size="10.5">${esc(labelRight)}</text>
   <g>

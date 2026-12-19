@@ -18,12 +18,6 @@ Software & interactive systems engineer working on local LLM inference on Apple 
   </a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://ve3dy-profile.delulus.workers.dev/pulse.svg?theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://ve3dy-profile.delulus.workers.dev/pulse.svg?theme=light" />
-  <img alt="Live cross-platform signal across Hugging Face, GitLab, and GitHub" src="https://ve3dy-profile.delulus.workers.dev/pulse.svg?theme=dark" width="100%" />
-</picture>
-
 #### Selected work
 
 | Project | What it does | Stack |

@@ -8,7 +8,6 @@ import {
   renderActivitySvg,
   renderDiscordSvg,
   renderHuggingFaceSvg,
-  renderPulseSvg,
   renderTelemetrySvg,
 } from "../src/render-dynamic.mjs";
 
@@ -28,12 +27,11 @@ async function safeJson(url) {
 }
 
 const ghStats = JSON.parse(readFileSync(resolve(root, "data/github-stats.json"), "utf8"));
-const [lanyard, hfModels, glProjects, ghUser, ghEvents] = await Promise.all([
+const [lanyard, hfModels, glProjects, ghUser] = await Promise.all([
   safeJson("https://api.lanyard.rest/v1/users/337585778140119041"),
   safeJson("https://huggingface.co/api/models?author=Veedy"),
   safeJson("https://gitlab.com/api/v4/users/ve3dy/projects?per_page=100&order_by=last_activity_at"),
   safeJson("https://api.github.com/users/ve3dy"),
-  safeJson("https://api.github.com/users/ve3dy/events/public?per_page=10"),
 ]);
 
 const ghPublicRepos = typeof ghUser?.public_repos === "number" ? ghUser.public_repos : Number(ghStats.publicRepos || 9);
@@ -44,10 +42,6 @@ const hfLikes = hfList.reduce((s, m) => s + (Number(m.likes) || 0), 0);
 
 for (const theme of ["dark", "light"]) {
   writeFileSync(resolve(previewDir, `live-discord-${theme}.svg`), renderDiscordSvg(lanyard, { theme }));
-  writeFileSync(
-    resolve(previewDir, `live-pulse-${theme}.svg`),
-    renderPulseSvg({ hfModels: hfList, glProjects: glProjects || [], ghStats, ghEvents }, { theme })
-  );
   writeFileSync(resolve(previewDir, `live-huggingface-${theme}.svg`), renderHuggingFaceSvg(hfList, { theme }));
   writeFileSync(
     resolve(previewDir, `live-activity-${theme}.svg`),
@@ -160,9 +154,6 @@ function buildPreviewHtml(theme) {
     }
     if (block.includes("discord.svg")) {
       return `<img alt="Live Discord status for Veedy" src="./live-discord-${theme}.svg" height="28" />`;
-    }
-    if (block.includes("pulse.svg")) {
-      return `<img alt="Live cross-platform signal across Hugging Face, GitLab, and GitHub" src="./live-pulse-${theme}.svg" width="100%" />`;
     }
     if (block.includes("huggingface.svg")) {
       return `<img alt="Live Hugging Face models by Veedy" src="./live-huggingface-${theme}.svg" width="100%" />`;

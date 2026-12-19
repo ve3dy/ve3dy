@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated (GitHub Profile `ve3dy/ve3dy` native Markdown + custom dark/light kinetic GIF header + Cloudflare Worker serving real-time dual-theme SVG widgets for Discord presence, cross-platform signal, Hugging Face releases, and Activity & stack + GitHub Actions 6-hour telemetry & direct-link sync)
+delegated (GitHub Profile `ve3dy/ve3dy` native Markdown + custom dark/light kinetic GIF header + Cloudflare Worker serving real-time dual-theme SVG widgets for Discord presence, Hugging Face releases, and Activity & stack + GitHub Actions 6-hour telemetry & direct-link sync)
 
 ## Users
 
@@ -29,8 +29,7 @@ Ve3dy is a software and interactive systems engineer working on local LLM infere
 - GitHub special profile repository: `ve3dy/ve3dy` (`README.md` rendered directly on `https://github.com/ve3dy`).
 - Live data sources served via Cloudflare Worker (`https://ve3dy-profile.delulus.workers.dev`):
   - **Discord (`/discord.svg`, 30s cache):** Lanyard REST API (`https://api.lanyard.rest/v1/users/337585778140119041`).
-  - **Cross-Platform Signal (`/pulse.svg`, 5m cache):** Latest live timestamps across Hugging Face (`Veedy`), GitLab (`ve3dy`), and GitHub (`ve3dy`).
-  - **Hugging Face Releases (`/huggingface.svg`, 5m cache):** Real-time model list, quantization tags, downloads, likes, and fresh-release badges from `https://huggingface.co/api/models?author=Veedy`.
+  - **Hugging Face Releases (`/huggingface.svg`, 5m cache):** Real-time model list, quantization tags, downloads, and likes from `https://huggingface.co/api/models?author=Veedy`.
   - **Activity & Stack (`/activity.svg`, 5m cache; `/telemetry.svg` compact):** Real-time combined KPIs (GitHub contributions, GitHub + GitLab repos, Hugging Face totals), 16-week commit cadence, and 6-language breakdown.
 - Background telemetry sync (`.github/workflows/update-stats.yml`, every 6 hours): refreshes `data/github-stats.json` (private+public GitHub contributions & language ratios) and `README.md` direct Hugging Face model links (`<!-- hf_links:start/end -->`).
 

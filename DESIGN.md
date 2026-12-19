@@ -1,6 +1,6 @@
 ---
 name: Ve3dy Profile: Minimalist Markdown, Kinetic Banner & Live Telemetry Widgets
-description: Native GitHub Markdown profile with a seamless 3D dot-matrix/armillary GIF header and cohesive real-time dual-theme SVG widgets for Discord presence, cross-platform signal, Hugging Face releases, and Activity & stack
+description: Native GitHub Markdown profile with a seamless 3D dot-matrix/armillary GIF header and cohesive real-time dual-theme SVG widgets for Discord presence, Hugging Face releases, and Activity & stack
 colors:
   dark-canvas: "#0d1117"
   dark-ink: "#e6edf3"
@@ -28,9 +28,8 @@ Native GitHub Markdown anchored by a seamless, borderless 3D kinetic dot-matrix 
 ## Components
 
 - **Kinetic Banner (`scripts/generate-banner-gif.py` -> `assets/banner-{dark,light}.gif`):** Seamless `840x152` looping GIF rendered in Python (NumPy + Pillow + FFmpeg) with edges matched cleanly to `#0d1117` and `#ffffff` via `<picture>`.
-- **Live Discord Presence Pill (`worker/index.mjs` -> `/discord.svg`):** Hairline `height="28"` capsule with live pulsing status dot or Spotify 3-bar EQ from Lanyard REST API (`337585778140119041`).
-- **Live Cross-Platform Signal Strip (`worker/index.mjs` -> `/pulse.svg`):** Full-width `840x36` editorial hairline ticker surfacing the latest live timestamps across Hugging Face releases, GitLab pushes, and GitHub pushes.
-- **Live Hugging Face Models Panel (`worker/index.mjs` -> `/huggingface.svg`):** Transparent `420x264` live panel fetching `huggingface.co/api/models?author=Veedy` with aggregate totals, fresh-release top pinning, quantization chips (`Sushi`, `STQ`, `2.7bpw`, `Dual-RTN`, `MLX`, `EXL3`, `TensorFold`), and download-share micro-bars. Paired with an auto-updated direct-links footer (`<!-- hf_links:start/end -->`).
+- **Live Discord Presence Pill (`worker/index.mjs` -> `/discord.svg`):** Hairline `height="28"` capsule with static native Discord presence glyph (online circle, idle crescent, DND dash, offline ring) or Spotify 3-bar EQ from Lanyard REST API (`337585778140119041`).
+- **Live Hugging Face Models Panel (`worker/index.mjs` -> `/huggingface.svg`):** Transparent `420x264` live panel fetching `huggingface.co/api/models?author=Veedy` with flush-aligned aggregate totals, latest-date stamp, fresh-release top pinning, quantization chips (`Sushi`, `STQ`, `2.7bpw`, `Dual-RTN`, `MLX`, `EXL3`, `TensorFold`), and download-share micro-bars. Paired with an auto-updated direct-links footer (`<!-- hf_links:start/end -->`).
 - **Live Activity & Stack Panel (`worker/index.mjs` -> `/activity.svg`):** Height-matched `386x264` live panel combining 3 KPI metrics (GitHub contributions, GitHub+GitLab public repos, Hugging Face downloads/models/likes), 16-week commit cadence bars with peak reference, and a 6-language distribution bar + 2x3 aligned legend.
 - **Backward-Compatible Telemetry Endpoint (`worker/index.mjs` -> `/telemetry.svg`):** Compact `380x104` cadence + language strip preserved for existing links.
 - **Selected Work Table & `<details>` Drawer:** 5 flagship repos in a compact Markdown table, with 3 secondary Linux/Android/desktop projects inside `<details>`.
